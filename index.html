@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Trip Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --border: rgba(0,0,0,0.09);
+    --border-mid: rgba(0,0,0,0.15);
+    --text: #1a1a1a;
+    --muted: #6b6b6b;
+    --hint: #a0a0a0;
+    --accent: #2d6a4f;
+    --accent-light: #e8f5ee;
+    --accent-text: #1b4332;
+    --danger: #c0392b;
+    --danger-light: #fdf0ee;
+    --blue: #2563eb;
+    --blue-light: #eff6ff;
+    --amber: #b45309;
+    --amber-light: #fffbeb;
+    --purple: #5b21b6;
+    --purple-light: #f5f3ff;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 4px rgba(0,0,0,0.07), 0 4px 16px rgba(0,0,0,0.04);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* Header */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--accent-text);
+    letter-spacing: -0.02em;
+  }
+  .logo span { color: var(--accent); }
+
+  /* Layout */
+  main { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: var(--radius-sm);
+    font-size: 14px; font-family: inherit; font-weight: 500;
+    border: 1px solid var(--border-mid); background: var(--surface);
+    color: var(--text); cursor: pointer; transition: all 0.15s;
+    text-decoration: none;
+  }
+  .btn:hover { background: var(--bg); border-color: var(--accent); }
+  .btn-primary {
+    background: var(--accent); color: #fff;
+    border-color: transparent;
+  }
+  .btn-primary:hover { background: var(--accent-text); border-color: transparent; }
+  .btn-sm { padding: 5px 10px; font-size: 13px; }
+  .btn-ghost { border-color: transparent; background: transparent; color: var(--muted); }
+  .btn-ghost:hover { color: var(--danger); background: var(--danger-light); border-color: transparent; }
+
+  /* Section heading */
+  .section-top {
+    display: flex; align-items: center;
+    justify-content: space-between; margin-bottom: 1rem;
+  }
+  .section-top h2 { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 500; }
+
+  /* Trip cards grid */
+  .trips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 2rem;
+  }
+  .trip-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.2rem;
+    cursor: pointer; transition: all 0.15s;
+    box-shadow: var(--shadow);
+  }
+  .trip-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .trip-card.active { border: 2px solid var(--accent); }
+  .trip-card .flag { font-size: 28px; margin-bottom: 10px; }
+  .trip-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+  .trip-card .dates { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+  .progress-bar { height: 5px; background: var(--bg); border-radius: 3px; overflow: hidden; margin-bottom: 5px; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.3s; }
+  .progress-fill.over { background: var(--danger); }
+  .budget-line { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+  .add-card {
+    border: 1px dashed var(--border-mid); background: transparent;
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 8px; color: var(--muted);
+    font-size: 14px; min-height: 140px; border-radius: var(--radius);
+    cursor: pointer; transition: all 0.15s; box-shadow: none;
+  }
+  .add-card:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); transform: none; }
+  .add-card .plus { font-size: 28px; font-weight: 300; }
+
+  /* Detail panel */
+  .detail {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .detail-header {
+    padding: 1.25rem 1.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .detail-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; margin-bottom: 1rem;
+  }
+  .tabs { display: flex; gap: 0; }
+  .tab {
+    padding: 10px 18px; font-size: 14px; font-family: inherit;
+    font-weight: 500; cursor: pointer; color: var(--muted);
+    border: none; background: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px; transition: all 0.15s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent-text); border-bottom-color: var(--accent); }
+  .tab-content { padding: 1.5rem; }
+
+  /* Metric cards */
+  .metrics {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px; margin-bottom: 1.5rem;
+  }
+  @media (max-width: 600px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+  .metric {
+    background: var(--bg); border-radius: var(--radius-sm);
+    padding: 0.9rem 1rem;
+  }
+  .metric label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .metric .val { font-size: 18px; font-weight: 600; }
+  .metric .val.over { color: var(--danger); }
+
+  /* Category summary */
+  .cat-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px; margin-bottom: 1.5rem;
+  }
+  .cat-box {
+    border-radius: var(--radius-sm); padding: 0.75rem 1rem;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .cat-icon { font-size: 20px; }
+  .cat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .cat-amt { font-size: 16px; font-weight: 600; margin-top: 1px; }
+
+  /* Expense list */
+  .expense-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1rem; }
+  .expense-row {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--bg); border-radius: var(--radius-sm);
+    padding: 10px 12px;
+  }
+  .cat-badge {
+    font-size: 11px; padding: 3px 9px; border-radius: 20px;
+    font-weight: 500; white-space: nowrap;
+  }
+  .cat-flight { background: var(--blue-light); color: var(--blue); }
+  .cat-hotel { background: var(--purple-light); color: var(--purple); }
+  .cat-food { background: var(--accent-light); color: var(--accent-text); }
+  .cat-activity { background: var(--amber-light); color: var(--amber); }
+  .expense-row .desc { flex: 1; font-size: 14px; }
+  .expense-row .amt { font-size: 14px; font-weight: 600; }
+
+  /* Add row */
+  .add-row {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    padding-top: 1rem; border-top: 1px solid var(--border);
+  }
+  .add-row input, .add-row select,
+  .field input, .field select, .add-inline input {
+    font-family: inherit; font-size: 14px;
+    padding: 8px 12px; border: 1px solid var(--border-mid);
+    border-radius: var(--radius-sm); background: var(--surface);
+    color: var(--text); outline: none; transition: border-color 0.15s;
+  }
+  .add-row input:focus, .add-row select:focus,
+  .field input:focus, .field select:focus, .add-inline input:focus {
+    border-color: var(--accent);
+  }
+  .add-row select { flex: 1; min-width: 100px; }
+  .add-row input { flex: 2; min-width: 100px; }
+  .add-row input[type=number] { flex: 1; min-width: 90px; }
+
+  /* Section title */
+  .section-title {
+    font-size: 11px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 10px;
+  }
+
+  /* Itinerary */
+  .day-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 1rem; }
+  .day-card {
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .day-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .day-head h4 { font-size: 14px; font-weight: 600; }
+  .day-events { padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .event-item { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+  .add-inline { display: flex; gap: 8px; padding: 8px 14px; border-top: 1px solid var(--border); background: var(--bg); }
+  .add-inline input { flex: 1; }
+
+  /* Stops */
+  .stop-list { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem; }
+  .stop-pill {
+    background: var(--accent-light); border: 1px solid rgba(45,106,79,0.2);
+    border-radius: 20px; padding: 5px 12px; font-size: 13px;
+    display: flex; align-items: center; gap: 6px; color: var(--accent-text);
+  }
+  .stop-pill button { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 15px; line-height: 1; }
+
+  /* Map placeholder */
+  .map-placeholder {
+    background: var(--bg); border-radius: var(--radius-sm);
+    height: 160px; display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 8px; color: var(--muted); font-size: 14px;
+    margin-bottom: 1rem; border: 1px dashed var(--border-mid);
+  }
+
+  /* Packing */
+  .check-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1rem; }
+  .check-item {
+    display: flex; align-items: center; gap: 10px; font-size: 14px;
+    padding: 10px 14px; background: var(--bg); border-radius: var(--radius-sm);
+    cursor: pointer; transition: background 0.1s;
+  }
+  .check-item:hover { background: var(--accent-light); }
+  .check-item.done { color: var(--muted); text-decoration: line-through; }
+  .checkbox {
+    width: 18px; height: 18px; border-radius: 5px;
+    border: 1.5px solid var(--border-mid);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; flex-shrink: 0; color: white;
+  }
+  .checkbox.checked { background: var(--accent); border-color: var(--accent); }
+  .pack-del { background: none; border: none; color: var(--hint); cursor: pointer; margin-left: auto; font-size: 16px; }
+  .pack-del:hover { color: var(--danger); }
+
+  /* Modal */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.3); align-items: center;
+    justify-content: center; z-index: 200; backdrop-filter: blur(2px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border-radius: var(--radius);
+    border: 1px solid var(--border); padding: 1.75rem;
+    width: 340px; max-width: 95vw;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.15);
+    animation: slideUp 0.2s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .modal h2 { font-family: 'Playfair Display', serif; font-size: 20px; margin-bottom: 1.25rem; }
+  .field { margin-bottom: 12px; }
+  .field label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; font-weight: 500; }
+  .field input, .field select { width: 100%; }
+  .modal-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1.25rem; }
+
+  /* Empty state */
+  .empty { text-align: center; padding: 3rem 1rem; color: var(--muted); font-size: 14px; }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    header { padding: 0 1rem; }
+    main { padding: 1.5rem 1rem; }
+    .trips-grid { grid-template-columns: 1fr 1fr; }
+    .cat-grid { grid-template-columns: 1fr; }
+    .tab { padding: 8px 12px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">wander<span>.</span></div>
+  <button class="btn btn-primary btn-sm" onclick="openNewTrip()">+ New trip</button>
+</header>
+
+<main>
+  <div class="section-top" style="margin-bottom:1rem;">
+    <h2>My trips</h2>
+  </div>
+
+  <div class="trips-grid" id="tripsGrid"></div>
+
+  <div class="detail" id="detailPanel" style="display:none;">
+    <div class="detail-header">
+      <div class="detail-title" id="detailTitle"></div>
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('budget',this)">Budget</button>
+        <button class="tab" onclick="switchTab('itinerary',this)">Itinerary</button>
+        <button class="tab" onclick="switchTab('map',this)">Destinations</button>
+        <button class="tab" onclick="switchTab('packing',this)">Packing</button>
+      </div>
+    </div>
+    <div class="tab-content">
+      <div id="tabBudget"></div>
+      <div id="tabItinerary" style="display:none;"></div>
+      <div id="tabMap" style="display:none;"></div>
+      <div id="tabPacking" style="display:none;"></div>
+    </div>
+  </div>
+</main>
+
+<!-- New Trip Modal -->
+<div class="modal-overlay" id="newTripModal">
+  <div class="modal">
+    <h2>New trip</h2>
+    <div class="field"><label>Destination</label><input id="nt-dest" placeholder="e.g. Paris, France" /></div>
+    <div class="field"><label>Emoji / flag</label><input id="nt-flag" placeholder="e.g. 🇫🇷" value="✈️" /></div>
+    <div class="field"><label>Start date</label><input id="nt-start" type="date" /></div>
+    <div class="field"><label>End date</label><input id="nt-end" type="date" /></div>
+    <div class="field"><label>Total budget (₹)</label><input id="nt-budget" type="number" placeholder="50000" /></div>
+    <div class="modal-btns">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTrip()">Create trip</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let trips = [
+  { id: 1, name: "Tokyo, Japan", flag: "🇯🇵", start: "2026-05-10", end: "2026-05-20", budget: 150000,
+    expenses: [
+      { id: 1, cat: "flight", desc: "Return flights", amt: 55000 },
+      { id: 2, cat: "hotel", desc: "Shinjuku hotel (10n)", amt: 42000 },
+      { id: 3, cat: "food", desc: "Ramen & sushi budget", amt: 12000 },
+      { id: 4, cat: "activity", desc: "Teamlab Planets", amt: 3500 },
+    ],
+    days: [
+      { label: "Day 1 – Arrival", events: ["Land at Narita", "Check-in Shinjuku", "Ramen dinner"] },
+      { label: "Day 2 – Shibuya", events: ["Meiji Shrine", "Harajuku lunch", "Shibuya crossing at night"] },
+      { label: "Day 3 – Asakusa", events: ["Senso-ji temple", "Nakamise shopping", "Akihabara"] },
+    ],
+    stops: ["Tokyo", "Kyoto", "Osaka"],
+    packing: [
+      { id: 1, item: "Passport", done: true }, { id: 2, item: "Travel adapter", done: true },
+      { id: 3, item: "JR Pass", done: false }, { id: 4, item: "Pocket WiFi", done: false },
+      { id: 5, item: "Comfortable walking shoes", done: false },
+    ]
+  },
+  { id: 2, name: "Bali, Indonesia", flag: "🇮🇩", start: "2026-08-01", end: "2026-08-10", budget: 80000,
+    expenses: [
+      { id: 1, cat: "flight", desc: "Mumbai → Denpasar", amt: 22000 },
+      { id: 2, cat: "hotel", desc: "Villa in Ubud (9n)", amt: 28000 },
+      { id: 3, cat: "food", desc: "Food & drinks", amt: 8000 },
+    ],
+    days: [
+      { label: "Day 1 – Arrival", events: ["Arrive Denpasar", "Transfer to Ubud"] },
+      { label: "Day 2 – Temples", events: ["Tanah Lot sunrise", "Uluwatu temple"] },
+    ],
+    stops: ["Ubud", "Seminyak", "Uluwatu"],
+    packing: [
+      { id: 1, item: "Sunscreen", done: false },
+      { id: 2, item: "Sarong (temple visits)", done: false },
+      { id: 3, item: "Mosquito repellent", done: false },
+    ]
+  }
+];
+
+let activeTrip = trips[0];
+let nextId = 200;
+
+function fmt(n) { return "₹" + Math.round(n).toLocaleString("en-IN"); }
+function pct(spent, budget) { return budget > 0 ? Math.min(Math.round(spent / budget * 100), 100) : 0; }
+function totalSpent(t) { return t.expenses.reduce((s, e) => s + e.amt, 0); }
+function catSpent(t, cat) { return t.expenses.filter(e => e.cat === cat).reduce((s, e) => s + e.amt, 0); }
+
+function renderTrips() {
+  const g = document.getElementById("tripsGrid");
+  g.innerHTML = "";
+  trips.forEach(t => {
+    const spent = totalSpent(t);
+    const p = pct(spent, t.budget);
+    const over = spent > t.budget;
+    const d = document.createElement("div");
+    d.className = "trip-card" + (t.id === activeTrip.id ? " active" : "");
+    d.onclick = () => { activeTrip = t; render(); };
+    d.innerHTML = `<div class="flag">${t.flag}</div>
+      <h3>${t.name}</h3>
+      <div class="dates">${t.start} → ${t.end}</div>
+      <div class="progress-bar"><div class="progress-fill${over?" over":""}" style="width:${p}%"></div></div>
+      <div class="budget-line"><span>${fmt(spent)} spent</span><span>${fmt(t.budget)}</span></div>`;
+    g.appendChild(d);
+  });
+  const add = document.createElement("div");
+  add.className = "trip-card add-card";
+  add.onclick = openNewTrip;
+  add.innerHTML = `<div class="plus">+</div><span>Add trip</span>`;
+  g.appendChild(add);
+}
+
+function renderBudget() {
+  const t = activeTrip;
+  const spent = totalSpent(t);
+  const rem = t.budget - spent;
+  const cats = [
+    { k:"flight", label:"Flights", icon:"✈️", bg:"var(--blue-light)", color:"var(--blue)" },
+    { k:"hotel", label:"Hotels", icon:"🏨", bg:"var(--purple-light)", color:"var(--purple)" },
+    { k:"food", label:"Food & dining", icon:"🍜", bg:"var(--accent-light)", color:"var(--accent-text)" },
+    { k:"activity", label:"Activities", icon:"🎭", bg:"var(--amber-light)", color:"var(--amber)" },
+  ];
+  let catGrid = cats.map(c => {
+    const s = catSpent(t, c.k);
+    return `<div class="cat-box" style="background:${c.bg};">
+      <div class="cat-icon">${c.icon}</div>
+      <div><div class="cat-label">${c.label}</div><div class="cat-amt" style="color:${c.color};">${fmt(s)}</div></div>
+    </div>`;
+  }).join("");
+
+  let expRows = t.expenses.map(e => {
+    const catLabel = {flight:"Flight",hotel:"Hotel",food:"Food",activity:"Activity"}[e.cat];
+    return `<div class="expense-row">
+      <span class="cat-badge cat-${e.cat}">${catLabel}</span>
+      <span class="desc">${e.desc}</span>
+      <span class="amt">${fmt(e.amt)}</span>
+      <button class="btn btn-ghost btn-sm" onclick="delExpense(${e.id})">×</button>
+    </div>`;
+  }).join("");
+
+  document.getElementById("tabBudget").innerHTML = `
+    <div class="metrics">
+      <div class="metric"><label>Total budget</label><div class="val">${fmt(t.budget)}</div></div>
+      <div class="metric"><label>Spent</label><div class="val${spent>t.budget?" over":""}">${fmt(spent)}</div></div>
+      <div class="metric"><label>Remaining</label><div class="val${rem<0?" over":""}">${fmt(rem)}</div></div>
+      <div class="metric"><label>Progress</label><div class="val">${pct(spent,t.budget)}%</div></div>
+    </div>
+    <div class="section-title">By category</div>
+    <div class="cat-grid">${catGrid}</div>
+    <div class="section-title">All expenses</div>
+    <div class="expense-list">${expRows || '<div class="empty">No expenses yet</div>'}</div>
+    <div class="add-row">
+      <select id="exp-cat">
+        <option value="flight">Flight</option>
+        <option value="hotel">Hotel</option>
+        <option value="food">Food</option>
+        <option value="activity">Activity</option>
+      </select>
+      <input id="exp-desc" placeholder="Description" />
+      <input id="exp-amt" type="number" placeholder="Amount (₹)" />
+      <button class="btn btn-primary" onclick="addExpense()">Add</button>
+    </div>`;
+}
+
+function delExpense(id) {
+  activeTrip.expenses = activeTrip.expenses.filter(e => e.id !== id);
+  renderBudget(); renderTrips();
+}
+function addExpense() {
+  const cat = document.getElementById("exp-cat").value;
+  const desc = document.getElementById("exp-desc").value.trim();
+  const amt = parseFloat(document.getElementById("exp-amt").value);
+  if (!desc || isNaN(amt)) return;
+  activeTrip.expenses.push({ id: nextId++, cat, desc, amt });
+  renderBudget(); renderTrips();
+}
+
+function renderItinerary() {
+  const t = activeTrip;
+  let days = t.days.map((d, di) => {
+    const events = d.events.map((ev, ei) =>
+      `<div class="event-item"><div class="dot"></div><span style="flex:1;">${ev}</span>
+       <button class="btn-ghost" style="background:none;border:none;color:var(--hint);cursor:pointer;font-size:14px;" onclick="delEvent(${di},${ei})">×</button>
+      </div>`).join("");
+    return `<div class="day-card">
+      <div class="day-head">
+        <h4>${d.label}</h4>
+        <button class="btn btn-ghost btn-sm" onclick="deleteDay(${di})">Remove</button>
+      </div>
+      <div class="day-events">${events || '<span style="color:var(--hint);font-size:13px;">No activities yet</span>'}</div>
+      <div class="add-inline">
+        <input id="ev-${di}" placeholder="Add activity..." onkeydown="if(event.key==='Enter')addEvent(${di})" />
+        <button class="btn btn-primary btn-sm" onclick="addEvent(${di})">Add</button>
+      </div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("tabItinerary").innerHTML = `
+    <div class="day-list">${days || '<div class="empty">No days planned yet</div>'}</div>
+    <div class="add-row" style="padding-top:1rem;border-top:1px solid var(--border);">
+      <input id="new-day-label" placeholder="Day label, e.g. Day 4 – Kyoto" style="flex:1;" onkeydown="if(event.key==='Enter')addDay()" />
+      <button class="btn btn-primary" onclick="addDay()">+ Add day</button>
+    </div>`;
+}
+function addEvent(di) {
+  const inp = document.getElementById(`ev-${di}`);
+  const val = inp.value.trim();
+  if (!val) return;
+  activeTrip.days[di].events.push(val);
+  renderItinerary();
+}
+function delEvent(di, ei) { activeTrip.days[di].events.splice(ei, 1); renderItinerary(); }
+function addDay() {
+  const inp = document.getElementById("new-day-label");
+  const val = inp.value.trim();
+  if (!val) return;
+  activeTrip.days.push({ label: val, events: [] });
+  renderItinerary();
+}
+function deleteDay(di) { activeTrip.days.splice(di, 1); renderItinerary(); }
+
+function renderMap() {
+  const t = activeTrip;
+  const stops = t.stops.map((s, i) =>
+    `<div class="stop-pill">${s}<button onclick="delStop(${i})">×</button></div>`).join("");
+  document.getElementById("tabMap").innerHTML = `
+    <div class="map-placeholder">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+      <span>Your destinations</span>
+    </div>
+    <div class="section-title">Stops on this trip</div>
+    <div class="stop-list">${stops || '<span style="color:var(--hint);font-size:13px;">No stops added yet</span>'}</div>
+    <div class="add-row" style="margin-top:1rem;">
+      <input id="new-stop" placeholder="Add a city or destination" style="flex:1;" onkeydown="if(event.key==='Enter')addStop()" />
+      <button class="btn btn-primary" onclick="addStop()">Add</button>
+    </div>`;
+}
+function addStop() {
+  const val = document.getElementById("new-stop").value.trim();
+  if (!val) return;
+  activeTrip.stops.push(val);
+  renderMap();
+}
+function delStop(i) { activeTrip.stops.splice(i, 1); renderMap(); }
+
+function renderPacking() {
+  const t = activeTrip;
+  const done = t.packing.filter(p => p.done).length;
+  const items = t.packing.map(p =>
+    `<div class="check-item${p.done?" done":""}" onclick="togglePack(${p.id})">
+      <div class="checkbox${p.done?" checked":""}">${p.done?"✓":""}</div>
+      <span>${p.item}</span>
+      <button class="pack-del" onclick="event.stopPropagation();delPack(${p.id})">×</button>
+    </div>`).join("");
+
+  document.getElementById("tabPacking").innerHTML = `
+    <div style="font-size:13px;color:var(--muted);margin-bottom:12px;">${done} of ${t.packing.length} items packed</div>
+    <div class="check-list">${items || '<div class="empty">Your packing list is empty</div>'}</div>
+    <div class="add-row" style="padding-top:1rem;border-top:1px solid var(--border);">
+      <input id="new-pack" placeholder="Add item to pack..." style="flex:1;" onkeydown="if(event.key==='Enter')addPack()" />
+      <button class="btn btn-primary" onclick="addPack()">Add</button>
+    </div>`;
+}
+function togglePack(id) {
+  const p = activeTrip.packing.find(p => p.id === id);
+  if (p) p.done = !p.done;
+  renderPacking();
+}
+function delPack(id) { activeTrip.packing = activeTrip.packing.filter(p => p.id !== id); renderPacking(); }
+function addPack() {
+  const val = document.getElementById("new-pack").value.trim();
+  if (!val) return;
+  activeTrip.packing.push({ id: nextId++, item: val, done: false });
+  renderPacking();
+}
+
+function switchTab(tab, el) {
+  ["budget","itinerary","map","packing"].forEach(t => {
+    const key = "tab" + t.charAt(0).toUpperCase() + t.slice(1);
+    document.getElementById(key).style.display = t === tab ? "" : "none";
+  });
+  document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+  el.classList.add("active");
+  if (tab === "budget") renderBudget();
+  if (tab === "itinerary") renderItinerary();
+  if (tab === "map") renderMap();
+  if (tab === "packing") renderPacking();
+}
+
+function openNewTrip() { document.getElementById("newTripModal").classList.add("open"); }
+function closeModal() { document.getElementById("newTripModal").classList.remove("open"); }
+function saveTrip() {
+  const name = document.getElementById("nt-dest").value.trim();
+  const flag = document.getElementById("nt-flag").value.trim() || "✈️";
+  const start = document.getElementById("nt-start").value;
+  const end = document.getElementById("nt-end").value;
+  const budget = parseFloat(document.getElementById("nt-budget").value) || 0;
+  if (!name) return;
+  const t = { id: nextId++, name, flag, start, end, budget, expenses: [], days: [], stops: [], packing: [] };
+  trips.push(t);
+  activeTrip = t;
+  closeModal();
+  render();
+}
+
+function render() {
+  renderTrips();
+  document.getElementById("detailPanel").style.display = "";
+  document.getElementById("detailTitle").textContent = activeTrip.flag + " " + activeTrip.name;
+  renderBudget();
+  renderItinerary();
+  renderMap();
+  renderPacking();
+  ["itinerary","map","packing"].forEach(t => {
+    document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1)).style.display = "none";
+  });
+  document.getElementById("tabBudget").style.display = "";
+  document.querySelectorAll(".tab").forEach((b, i) => b.classList.toggle("active", i === 0));
+}
+
+render();
+</script>
+</body>
+</html>
